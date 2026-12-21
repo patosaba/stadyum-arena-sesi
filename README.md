@@ -7,10 +7,10 @@ Kurulum gerekmez: `index.html` dosyasını Chrome veya Edge'de açman yeterli. T
 ## Özellikler
 
 - **İki mekân**
-  - ⚽ **Futbol Stadyumu:** uzun, koyu yankı; karşı tribünlerden geri sekmeler; tezahürat, tribün davulu, ritmik el çırpma ve ıslıklar.
-  - 🏀 **Basketbol Salonu:** kapalı salonun yoğun, parlak yansımaları; alkış, ayakkabı gıcırtısı ve top sekmesi.
+  - ⚽ **Futbol Stadyumu:** uzun, koyu yankı; karşı tribünlerden yumuşak, dağınık geri dönüşler.
+  - 🏀 **Basketbol Salonu:** kapalı salonun yoğun, parlak yansımaları.
 - **Hazır konumlar:** saha/parke kenarı, alt tribün, üst tribün, stadyum dışı/koridor.
-- **Ayarlar:** sahneye uzaklık, mekân büyüklüğü, reverb miktarı, karşı tribün yankısı, seyirci ve saha sesleri, stereo genişlik.
+- **Ayarlar:** sahneye uzaklık, mekân büyüklüğü, reverb miktarı, karşı tribün yankısı, davul netliği (vuruşların reverbde sekmesini önler), stereo genişlik.
 - **Orijinal / Efektli** karşılaştırması.
 - **WAV olarak indirme:** işlenmiş şarkıyı kaydeder.
 - **Canlı giriş:** başka bir tarayıcı sekmesinde çalan sesi (ör. open.spotify.com) yakalayıp anlık olarak efektten geçirir. Bu modda kayıt yapılmaz. Kopya koruması bazı sitelerde yakalamayı engelleyebilir.

@@ -43,7 +43,8 @@
   input[type=range] { width: 100%; accent-color: var(--accent); }
   .seek { flex: 1 1 200px; }
   canvas { width: 100%; height: 110px; display: block; border-radius: 10px; background: #0d131a; margin-top: 16px; }
-  .venues { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .venues { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 640px) { .venues { grid-template-columns: 1fr; } }
   .venues button { padding: 18px 12px; font-size: 18px; font-weight: 700; border-width: 2px; }
   .venues button.on { border-color: var(--accent); background: rgba(61,220,132,.12); color: var(--accent); }
   .venue-desc { color: var(--muted); font-size: 14px; margin: 12px 0 0; min-height: 20px; }
@@ -64,7 +65,7 @@
 <body>
 <div class="wrap">
   <h1>🏟️ Stadyum &amp; Arena Sesi</h1>
-  <p class="sub">Şarkını yükle; sanki futbol stadyumunda ya da basketbol salonunda tribünden canlı dinliyormuşsun gibi uzaktan, derinden ve yankılı gelsin.</p>
+  <p class="sub">Şarkını yükle; sanki futbol stadyumunda ya da basketbol salonunda tribünden dinliyormuşsun gibi gelsin.</p>
 
   <div class="panel">
     <div class="drop" id="drop">
@@ -108,32 +109,32 @@
     <div class="presets" id="presets"></div>
     <div class="grid">
       <div class="ctl">
-        <label>Sahneye uzaklık <b id="v-distance"></b></label>
+        <label><span id="l-distance">Sahneye uzaklık</span> <b id="v-distance"></b></label>
         <input type="range" id="distance" min="0" max="100">
         <small>Uzaklaştıkça tizler kaybolur, ses daha boğuk ve dolaylı gelir.</small>
       </div>
       <div class="ctl">
-        <label>Mekân büyüklüğü <b id="v-size"></b></label>
-        <input type="range" id="size" min="15" max="70">
+        <label><span id="l-size">Mekân büyüklüğü</span> <b id="v-size"></b></label>
+        <input type="range" id="size" min="5" max="70">
         <small>Reverb kuyruğunun süresi (saniye).</small>
       </div>
       <div class="ctl">
-        <label>Reverb miktarı <b id="v-reverb"></b></label>
+        <label><span id="l-reverb">Reverb miktarı</span> <b id="v-reverb"></b></label>
         <input type="range" id="reverb" min="0" max="100">
         <small>Tribünlerden ve çatıdan yansıyan dağınık ses.</small>
       </div>
       <div class="ctl">
-        <label>Karşı tribün yankısı <b id="v-echo"></b></label>
+        <label><span id="l-echo">Karşı tribün yankısı</span> <b id="v-echo"></b></label>
         <input type="range" id="echo" min="0" max="100">
         <small>Uzak tribünlerden geri dönen gecikmeli yankı.</small>
       </div>
       <div class="ctl">
-        <label>Seyirci ve saha sesleri <b id="v-crowd"></b></label>
-        <input type="range" id="crowd" min="0" max="100">
-        <small>Futbolda tezahürat, davul ve ıslık; basketbolda alkış, ayakkabı gıcırtısı ve top sesi.</small>
+        <label><span id="l-clarity">Davul netliği</span> <b id="v-clarity"></b></label>
+        <input type="range" id="clarity" min="0" max="100">
+        <small>Davul ve bas vuruşlarının reverbe/yankıya girmesini bastırır; yükselttikçe vuruşlar sekmeden temiz kalır.</small>
       </div>
       <div class="ctl">
-        <label>Stereo genişlik <b id="v-width"></b></label>
+        <label><span id="l-width">Stereo genişlik</span> <b id="v-width"></b></label>
         <input type="range" id="width" min="0" max="100">
         <small>Mekân hoparlörleri uzaktan genelde neredeyse mono duyulur.</small>
       </div>
@@ -155,36 +156,39 @@
   const VENUES = {
     futbol: {
       label: '⚽ Futbol Stadyumu',
-      desc: 'Açık hava, devasa tribünler: uzun ve koyu bir kuyruk, karşı tribünlerden belirgin geri sekmeler, davullu tezahürat.',
+      desc: 'Açık hava, devasa tribünler: uzun ve koyu bir kuyruk, karşı tribünlerden yumuşak, dağınık geri dönüşler.',
       presets: {
-        'Saha kenarı':  { distance: 25, size: 35, reverb: 45, echo: 25, crowd: 35, width: 55 },
-        'Alt tribün':   { distance: 50, size: 45, reverb: 60, echo: 40, crowd: 40, width: 35 },
-        'Üst tribün':   { distance: 78, size: 55, reverb: 75, echo: 55, crowd: 45, width: 25 },
-        'Stadyum dışı': { distance: 100, size: 60, reverb: 85, echo: 60, crowd: 20, width: 10 },
+        'Saha kenarı':  { distance: 25, size: 35, reverb: 45, echo: 20, clarity: 55, width: 55 },
+        'Alt tribün':   { distance: 50, size: 45, reverb: 60, echo: 30, clarity: 60, width: 35 },
+        'Üst tribün':   { distance: 78, size: 55, reverb: 75, echo: 40, clarity: 65, width: 25 },
+        'Stadyum dışı': { distance: 100, size: 60, reverb: 85, echo: 45, clarity: 70, width: 10 },
       },
       def: 'Üst tribün',
-      // Dürtü yanıtı: yavaş açılan, zamanla koyulaşan kuyruk; uzak tribünlerden geç gelen sekmeler
-      ir: { onset: 0.08, damp0: 0.25, damp1: 0.7, early: 14, earlySpan: 0.1, earlyAmp: 0.45, bounces: [0.19, 0.34, 0.52], bounceAmp: 0.5 },
-      echo: { base: 0.14, perDecay: 0.05, perDist: 0.08, send: 0.55, fb: 0.28, lp: 1900 },
+      // Dürtü yanıtı: yavaş açılan kuyruk, tizler bastan hızlı söner; uzak tribün yansımaları dağınık kümeler halinde
+      // preDelay: doğrudan ses ile reverb arası boşluk; hiDecay: tizlerin sönme süresi / toplam süre
+      ir: { preDelay: 0.04, onset: 0.07, hiDecay: 0.4, xover: 1400, early: 24, earlySpan: 0.09, earlyAmp: 0.35,
+            clusters: [0.18, 0.33], clusterAmp: 0.18, clusterLen: 0.12 },
+      echo: { base: 0.14, perDecay: 0.05, perDist: 0.08, send: 0.4, fb: 0.15, lp: 1700, direct: 0.45 },
       lpMin: 2200,
     },
     basketbol: {
       label: '🏀 Basketbol Salonu',
-      desc: 'Kapalı salon, çatı ve duvarlar yakın: yoğun ve daha parlak yansımalar, kısa sekmeler, alkış, ayakkabı gıcırtısı ve top sesi.',
+      desc: 'Kapalı salon, çatı ve duvarlar yakın: yoğun ve daha parlak yansımalar, kısa ve sık geri dönüşler.',
       presets: {
-        'Parke kenarı': { distance: 15, size: 20, reverb: 40, echo: 15, crowd: 40, width: 60 },
-        'Alt tribün':   { distance: 40, size: 24, reverb: 55, echo: 20, crowd: 45, width: 45 },
-        'Üst tribün':   { distance: 70, size: 28, reverb: 70, echo: 28, crowd: 45, width: 30 },
-        'Koridordan':   { distance: 95, size: 30, reverb: 85, echo: 20, crowd: 25, width: 15 },
+        'Parke kenarı': { distance: 15, size: 20, reverb: 40, echo: 12, clarity: 50, width: 60 },
+        'Alt tribün':   { distance: 40, size: 24, reverb: 55, echo: 16, clarity: 55, width: 45 },
+        'Üst tribün':   { distance: 70, size: 28, reverb: 70, echo: 22, clarity: 60, width: 30 },
+        'Koridordan':   { distance: 95, size: 30, reverb: 85, echo: 16, clarity: 65, width: 15 },
       },
       def: 'Alt tribün',
-      // Dürtü yanıtı: hızlı başlayan, yoğun erken yansımalar (çatı/duvar), kısa aralıklı sekmeler
-      ir: { onset: 0.015, damp0: 0.12, damp1: 0.55, early: 30, earlySpan: 0.05, earlyAmp: 0.6, bounces: [0.07, 0.12, 0.18], bounceAmp: 0.35 },
-      echo: { base: 0.06, perDecay: 0.03, perDist: 0.03, send: 0.35, fb: 0.2, lp: 3000 },
+      // Dürtü yanıtı: hızlı başlayan, yoğun erken yansımalar (çatı/duvar)
+      ir: { preDelay: 0.02, onset: 0.015, hiDecay: 0.55, xover: 2200, early: 40, earlySpan: 0.05, earlyAmp: 0.45,
+            clusters: [0.07, 0.13], clusterAmp: 0.15, clusterLen: 0.06 },
+      echo: { base: 0.06, perDecay: 0.03, perDist: 0.03, send: 0.28, fb: 0.12, lp: 2600, direct: 0.4 },
       lpMin: 3500,
     },
   };
-  const PARAM_KEYS = ['distance', 'size', 'reverb', 'echo', 'crowd', 'width'];
+  const PARAM_KEYS = ['distance', 'size', 'reverb', 'echo', 'clarity', 'width'];
   let venue = 'futbol';
   let params = { ...VENUES[venue].presets[VENUES[venue].def], venue };
 
@@ -200,252 +204,61 @@
   const decayOf = p => p.size / 10; // saniye
   const fmt = s => { s = Math.max(0, s | 0); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
-  // Stadyum dürtü yanıtı (impulse response): erken yansımalar + tribün sekmeleri + koyulaşan uzun kuyruk
+  // Mekân dürtü yanıtı (impulse response).
+  // Davulların "sekmemesi" için: erken yansımalar tek örneklik sert tıklar değil, kısa yumuşak gürültü
+  // kümeleri; uzak tribün yansımaları ayrık tekrarlar değil, kuyruğa karışan dağınık kabarmalar.
+  // Kuyruk iki bantlı: tizler bastan çok daha hızlı söner (gerçek mekânlardaki gibi koyulaşır).
   function makeIR(ctx, decay, venue) {
     const V = VENUES[venue].ir;
     const sr = ctx.sampleRate;
-    const len = Math.floor(sr * (decay + 0.6));
+    const pre = Math.floor(V.preDelay * sr);
+    const len = pre + Math.floor(sr * (decay * 1.05 + 0.2));
     const buf = ctx.createBuffer(2, len, sr);
+    const ax = Math.exp(-2 * Math.PI * V.xover / sr);   // bant ayırıcı (tek kutuplu)
+    const hiDec = Math.max(0.05, decay * V.hiDecay);
     for (let ch = 0; ch < 2; ch++) {
-      const rnd = mulberry32(1234 + ch * 777);
+      const rnd = mulberry32(1234 + ch * 777);           // kanallar arası ilintisiz → geniş, doğal kuyruk
       const d = buf.getChannelData(ch);
-      let y = 0;
-      for (let i = 0; i < len; i++) {
-        const t = i / sr;
-        const env = Math.exp(-6.9 * t / decay);          // 60 dB düşüş = decay
-        const onset = Math.min(1, t / V.onset);            // yumuşak başlangıç
-        const a = V.damp0 + (V.damp1 - V.damp0) * Math.min(1, t / decay); // zamanla koyulaşan ton
-        y = (1 - a) * (rnd() * 2 - 1) + a * y;
-        d[i] = y * env * onset * (1 + 2 * a);
+      // 1) Yoğun, dağınık kuyruk
+      let lp = 0;
+      for (let i = pre; i < len; i++) {
+        const t = (i - pre) / sr;
+        const w = rnd() * 2 - 1;
+        lp = ax * lp + (1 - ax) * w;
+        const lo = lp * 2.2, hi = w - lp;
+        const on = t < V.onset ? Math.pow(Math.sin(0.5 * Math.PI * t / V.onset), 2) : 1;
+        // kuyruğun sonunda yumuşak kapanış (kesik tık olmasın)
+        const tail = Math.min(1, (len - i) / (0.05 * sr));
+        d[i] = (lo * Math.exp(-6.9 * t / decay) + hi * 0.8 * Math.exp(-6.9 * t / hiDec)) * on * tail;
       }
-      // Erken yansımalar (yakın yüzeyler)
+      // 2) Erken yansımalar: 2–5 ms'lik yumuşatılmış gürültü kümeleri
       for (let k = 0; k < V.early; k++) {
-        const idx = Math.floor((0.008 + rnd() * V.earlySpan) * sr);
-        if (idx < len) d[idx] += (rnd() < 0.5 ? -1 : 1) * V.earlyAmp * (1 - k / V.early);
-      }
-      // Tribünlerden geri sekmeler: kısa dağınık patlamalar
-      const bounces = V.bounces.map(b => b * (1 + 0.12 * ch));
-      bounces.forEach((bt, j) => {
-        const start = Math.floor(bt * sr), blen = Math.floor(0.03 * sr);
+        const tk = 0.004 + rnd() * V.earlySpan;
+        const start = pre + Math.floor(tk * sr), blen = Math.floor((0.002 + rnd() * 0.003) * sr);
+        const amp = V.earlyAmp * (1 - 0.7 * k / V.early) * Math.exp(-6.9 * tk / decay) * (rnd() < 0.5 ? -1 : 1);
         let z = 0;
         for (let i = 0; i < blen && start + i < len; i++) {
-          z = 0.3 * (rnd() * 2 - 1) + 0.7 * z;
-          d[start + i] += z * (V.bounceAmp - j * 0.12) * Math.exp(-i / (0.008 * sr)) * Math.exp(-6.9 * bt / decay) * 2;
+          z += 0.35 * ((rnd() * 2 - 1) - z);
+          d[start + i] += z * amp * Math.sin(Math.PI * i / blen);
+        }
+      }
+      // 3) Uzak tribün yansımaları: geniş, düşük seviyeli, koyu kabarmalar (ayrık tekrar değil)
+      V.clusters.forEach((ct, j) => {
+        const c0 = ct * (1 + 0.09 * (ch ? 1 : -1));    // sol/sağ biraz farklı zamanda
+        const start = pre + Math.floor(c0 * sr), blen = Math.floor(V.clusterLen * sr);
+        const amp = V.clusterAmp * (1 - 0.3 * j) * Math.exp(-6.9 * c0 / decay);
+        let z = 0;
+        for (let i = 0; i < blen && start + i < len; i++) {
+          z += 0.15 * ((rnd() * 2 - 1) - z);
+          d[start + i] += z * amp * Math.pow(Math.sin(Math.PI * i / blen), 2) * 2;
         }
       });
     }
     return buf;
   }
 
-  // ---------- Kalabalık sentezi ----------
-  // Yüzlerce ayrı "insan sesi" (perdeli ses kaynağı + ünlü formantları), alkış ve ıslıklar.
-  // 22.05 kHz'de, kusursuz döngü yapan 24 saniyelik bir tampon üretilir (olaylar sona taşarsa başa sarar).
-  const VOWELS = [ // [F1, F2, F3] Hz
-    [800, 1200, 2500],  // a
-    [500, 850, 2400],   // o
-    [330, 800, 2300],   // u  ("wooo")
-    [480, 1850, 2600],  // e  ("heyyy")
-    [650, 1700, 2500],  // ae
-  ];
-  function bpCoefs(f, Q, sr) {
-    const w = 2 * Math.PI * f / sr, al = Math.sin(w) / (2 * Q), a0 = 1 + al;
-    return [al / a0, -al / a0, -2 * Math.cos(w) / a0, (1 - al) / a0]; // b0, b2, a1, a2
-  }
-  const CROWD_DIRECT = 0.5, CROWD_REVERB = 0.35;
-  const CROWD_CFG = {
-    // Futbol: on binlerce kişi, çoğu uzakta; davul + ıslık bol, tek büyük "gol" kabarması
-    futbol:    { voiceRate: 32, femaleP: 0.25, nearP: 0.06, muff: [0.35, 0.25], clap: [40, 420], whistle: [0.3, 1.6], bed: 0.9 },
-    // Basketbol: daha az ama daha yakın seyirci; sık kısa coşkular (sayılar), net alkış
-    basketbol: { voiceRate: 20, femaleP: 0.4, nearP: 0.15, muff: [0.5, 0.3], clap: [60, 520], whistle: [0.1, 0.5], bed: 0.4 },
-  };
-  const crowdCache = {};
-  const getCrowd = v => crowdCache[v] || (crowdCache[v] = makeCrowd(v));
-  function makeCrowd(venue) {
-    const C = CROWD_CFG[venue];
-    const sr = 22050, L = 24, len = sr * L;
-    const outL = new Float32Array(len), outR = new Float32Array(len);
-    const rnd = mulberry32(venue === 'futbol' ? 4242 : 9191);
-    const T = 2 * Math.PI / L;
-    // Coşku eğrisi (döngüye tam oturur)
-    const intensity = venue === 'futbol'
-      ? t => Math.min(1, Math.max(0.15, 0.45 + 0.15 * Math.sin(T * t + 1.3) + 0.1 * Math.sin(3 * T * t + 0.4)
-              + 0.55 * Math.pow(Math.max(0, Math.sin(T * t - 0.6)), 6)))               // büyük gol sevinci
-      : t => Math.min(1, Math.max(0.2, 0.4 + 0.08 * Math.sin(T * t)
-              + 0.5 * Math.pow(Math.max(0, Math.sin(3 * T * t + 0.5)), 10)              // sayı sevinçleri
-              + 0.35 * Math.pow(Math.max(0, Math.sin(5 * T * t + 2.1)), 12)));
-    const put = (idx, l, r) => { idx %= len; outL[idx] += l; outR[idx] += r; };
-
-    // 1) İnsan sesleri: bağırış, tezahürat, "wooo"lar
-    for (let t0 = 0; t0 < L; ) {
-      const I = intensity(t0);
-      t0 += -Math.log(1 - rnd()) / (C.voiceRate * (0.35 + I));
-      const female = rnd() < C.femaleP;
-      const f0 = female ? 200 + rnd() * 120 : 105 + rnd() * 85;
-      const dur = 0.35 + rnd() * rnd() * 2.6;
-      const att = 0.03 + rnd() * 0.12, rel = 0.12 + rnd() * 0.45;
-      const rise = (0.15 + rnd() * 0.6) * (0.5 + I);    // sevinçte perde daha çok yükselir
-      const v = VOWELS[(rnd() * VOWELS.length) | 0];
-      const fs = female ? 1.15 : 1;
-      const filt = v.map((f, k) => bpCoefs(f * fs * (0.92 + rnd() * 0.16), [7, 10, 14][k], sr));
-      const fg = [1, 0.55, 0.3];
-      const near = rnd() < C.nearP;                      // birkaç yakın seyirci daha net duyulur
-      let amp = (0.25 + 0.75 * rnd() * rnd()) * (0.4 + I) * (near ? 2.2 : 0.7);
-      const muff = near ? 0.75 : C.muff[0] + rnd() * C.muff[1]; // uzaktakiler daha boğuk
-      const breath = 0.15 + rnd() * 0.25;
-      const pan = near ? rnd() : 0.25 + rnd() * 0.5, gL = Math.sqrt(1 - pan) * amp, gR = Math.sqrt(pan) * amp;
-      const vibF = 4.5 + rnd() * 2, vibD = 0.01 + rnd() * 0.025;
-      const n = Math.floor(dur * sr), start = Math.floor(t0 * sr);
-      let ph = rnd(), tilt = 0, lp = 0;
-      const st = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]; // x1, x2, y1, y2
-      for (let i = 0; i < n; i++) {
-        const t = i / sr, u = t / dur;
-        const env = Math.min(1, t / att) * Math.min(1, (dur - t) / rel);
-        if (env <= 0) continue;
-        const f = f0 * (1 + rise * Math.sin(Math.PI * Math.min(1, u * 1.3)) - 0.15 * u)
-                     * (1 + vibD * Math.sin(2 * Math.PI * vibF * t));
-        ph += f / sr; if (ph >= 1) ph -= 1;
-        tilt += 0.3 * ((2 * ph - 1) - tilt);           // gırtlak tınısı (yumuşatılmış testere)
-        const x = tilt + breath * (rnd() * 2 - 1);
-        let y = 0;
-        for (let k = 0; k < 3; k++) {
-          const c = filt[k], s = st[k];
-          const o = c[0] * x + c[1] * s[1] - c[2] * s[2] - c[3] * s[3];
-          s[1] = s[0]; s[0] = x; s[3] = s[2]; s[2] = o;
-          y += o * fg[k];
-        }
-        lp += muff * (y - lp);
-        const out = lp * env;
-        put(start + i, out * gL, out * gR);
-      }
-    }
-
-    // 2) Alkış: binlerce kısa el çırpması, coşkuyla yoğunlaşır
-    for (let t0 = 0; t0 < L; ) {
-      const I = intensity(t0);
-      t0 += -Math.log(1 - rnd()) / (C.clap[0] + C.clap[1] * I * I);
-      const c = bpCoefs(700 + rnd() * 1800, 1.2 + rnd() * 1.5, sr);
-      const n = Math.floor(0.018 * sr), start = Math.floor(t0 * sr), tau = (0.002 + rnd() * 0.004) * sr;
-      const amp = 0.5 * (0.3 + rnd()) * (0.3 + I), pan = rnd();
-      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-      for (let i = 0; i < n; i++) {
-        const x = (rnd() * 2 - 1) * Math.exp(-i / tau);
-        const o = c[0] * x + c[1] * x2 - c[2] * y1 - c[3] * y2;
-        x2 = x1; x1 = x; y2 = y1; y1 = o;
-        put(start + i, o * amp * Math.sqrt(1 - pan), o * amp * Math.sqrt(pan));
-      }
-    }
-
-    // 3) Islıklar
-    for (let t0 = 0; t0 < L; ) {
-      const I = intensity(t0);
-      t0 += -Math.log(1 - rnd()) / (C.whistle[0] + C.whistle[1] * I);
-      const f0 = 1900 + rnd() * 1300, dur = 0.25 + rnd() * 0.9, n = Math.floor(dur * sr);
-      const slide = (rnd() - 0.3) * 0.25, start = Math.floor(t0 * sr), amp = 0.05 + rnd() * 0.06, pan = rnd();
-      let ph = 0;
-      for (let i = 0; i < n; i++) {
-        const t = i / sr, u = t / dur;
-        const env = Math.min(1, t / 0.03) * Math.min(1, (dur - t) / 0.06);
-        ph += f0 * (1 + slide * Math.sin(Math.PI * u) + 0.02 * Math.sin(2 * Math.PI * 6 * t)) / sr;
-        const s = Math.sin(2 * Math.PI * ph) * env * amp * (1 + 0.15 * (rnd() - 0.5));
-        put(start + i, s * Math.sqrt(1 - pan), s * Math.sqrt(pan));
-      }
-    }
-
-    // 4) Uzaktaki binlerin boğuk gürültü tabanı (çok hafif)
-    let b = 0, b2 = 0;
-    const rb = mulberry32(77);
-    for (let i = 0; i < len; i++) {
-      b += 0.06 * ((rb() * 2 - 1) - b); b2 += 0.06 * (b - b2);
-      const g = b2 * C.bed * intensity(i / sr);
-      outL[i] += g; outR[i] += g * 0.9;
-    }
-
-    // Tek bir el çırpması (alkış ve ritmik tezahürat için)
-    const clapAt = (t0, amp, pan) => {
-      const c = bpCoefs(700 + rnd() * 1800, 1.2 + rnd() * 1.5, sr);
-      const n = Math.floor(0.018 * sr), start = Math.floor(t0 * sr), tau = (0.002 + rnd() * 0.004) * sr;
-      let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-      for (let i = 0; i < n; i++) {
-        const x = (rnd() * 2 - 1) * Math.exp(-i / tau);
-        const o = c[0] * x + c[1] * x2 - c[2] * y1 - c[3] * y2;
-        x2 = x1; x1 = x; y2 = y1; y1 = o;
-        put(start + i, o * amp * Math.sqrt(1 - pan), o * amp * Math.sqrt(pan));
-      }
-    };
-
-    if (venue === 'futbol') {
-      // 5) Tribün davulu + ritmik el çırpma: "bum . bum . bum bum bum ."  (120 BPM, 24 sn'ye tam oturur)
-      const eighth = 0.25, pattern = [0, 2, 4, 5, 6];
-      for (let bar = 0; bar < L / (8 * eighth); bar++) {
-        pattern.forEach(step => {
-          const t0 = (bar * 8 + step) * eighth + (rnd() - 0.5) * 0.012;
-          const I = intensity(t0), amp = 0.55 * (0.55 + 0.45 * I);
-          const n = Math.floor(0.45 * sr), start = Math.floor(t0 * sr);
-          let ph = 0, click = 0;
-          for (let i = 0; i < n; i++) {
-            const t = i / sr;
-            const f = 58 + 55 * Math.exp(-t / 0.035);           // vuruşta perde düşer
-            ph += f / sr;
-            click += 0.25 * ((rnd() * 2 - 1) * Math.exp(-t / 0.004) - click);
-            const s = (Math.sin(2 * Math.PI * ph) * Math.exp(-t / 0.13) + click * 0.6) * amp;
-            put(start + i, s * 0.8, s * 0.6);
-          }
-          // "bum bum bum" vuruşlarında kalabalık birlikte el çırpar
-          if (step >= 4) for (let k = 0; k < 45 * I; k++) clapAt(t0 + (rnd() - 0.4) * 0.05, 0.35 * (0.4 + rnd()), rnd());
-        });
-      }
-    } else {
-      // 5) Ayakkabı gıcırtıları (parkede ani duruş/dönüş), çoğu zaman 1–3'lü gruplar halinde
-      for (let t0 = 0; t0 < L; ) {
-        t0 += -Math.log(1 - rnd()) / 0.9;
-        const count = 1 + ((rnd() * 3) | 0), pan = 0.2 + rnd() * 0.6;
-        let tt = t0;
-        for (let q = 0; q < count; q++) {
-          const dur = 0.04 + rnd() * 0.1, n = Math.floor(dur * sr), start = Math.floor(tt * sr);
-          const f0 = 1800 + rnd() * 800, f1 = f0 * (1.2 + rnd() * 0.4), amp = 0.07 + rnd() * 0.07, rough = 70 + rnd() * 60;
-          let ph = 0;
-          for (let i = 0; i < n; i++) {
-            const t = i / sr, u = t / dur;
-            ph += (f0 + (f1 - f0) * u) / sr;
-            const env = Math.min(1, t / 0.006) * Math.min(1, (dur - t) / 0.012);
-            const s = (Math.sin(2 * Math.PI * ph) + 0.4 * Math.sin(4 * Math.PI * ph)) * env * amp
-                    * (0.7 + 0.3 * Math.sin(2 * Math.PI * rough * t));
-            put(start + i, s * Math.sqrt(1 - pan), s * Math.sqrt(pan));
-          }
-          tt += 0.08 + rnd() * 0.17;
-        }
-      }
-      // 6) Top sürme: parkede yankılanan "pung" sesleri, düzenli seriler halinde
-      for (let t0 = rnd(); t0 < L; ) {
-        const count = 3 + ((rnd() * 7) | 0), gap = 0.42 + rnd() * 0.13, pan = 0.3 + rnd() * 0.4;
-        for (let q = 0; q < count; q++) {
-          const start = Math.floor((t0 + q * gap + (rnd() - 0.5) * 0.02) * sr), n = Math.floor(0.25 * sr);
-          const amp = 0.3 * (0.8 + 0.4 * rnd());
-          let p1 = 0, p2 = 0;
-          for (let i = 0; i < n; i++) {
-            const t = i / sr;
-            p1 += 95 / sr; p2 += 235 / sr;
-            const s = (Math.sin(2 * Math.PI * p1) * Math.exp(-t / 0.025) + 0.45 * Math.sin(2 * Math.PI * p2) * Math.exp(-t / 0.045)
-                    + (rnd() * 2 - 1) * Math.exp(-t / 0.002) * 0.5) * amp;
-            put(start + i, s * Math.sqrt(1 - pan), s * Math.sqrt(pan));
-          }
-        }
-        t0 += count * gap + 1 + -Math.log(1 - rnd()) * 3;
-      }
-    }
-
-    // RMS'e göre normalize et
-    let sum = 0;
-    for (let i = 0; i < len; i++) sum += outL[i] * outL[i] + outR[i] * outR[i];
-    const k = 0.12 / Math.sqrt(sum / (2 * len) || 1);
-    const buf = new AudioBuffer({ numberOfChannels: 2, length: len, sampleRate: sr });
-    for (let i = 0; i < len; i++) { outL[i] *= k; outR[i] *= k; }
-    buf.copyToChannel(outL, 0); buf.copyToChannel(outR, 1);
-    return buf;
-  }
-
   // ---------- Efekt zinciri (canlı ve çevrimdışı ortak) ----------
-  function buildChain(ctx, p, crowdBuf) {
+  function buildChain(ctx, p) {
     const n = {};
     n.input = ctx.createGain();
 
@@ -464,7 +277,7 @@
     n.boom = ctx.createBiquadFilter(); n.boom.type = 'lowshelf'; n.boom.frequency.value = 140; n.boom.gain.value = 3;
     n.horn = ctx.createBiquadFilter(); n.horn.type = 'peaking'; n.horn.frequency.value = 1600; n.horn.Q.value = 0.8; n.horn.gain.value = 3;
     n.air = ctx.createBiquadFilter(); n.air.type = 'lowpass'; n.air.Q.value = 0.5;
-    n.merge.connect(n.hp); n.hp.connect(n.boom); n.boom.connect(n.horn); n.horn.connect(n.air);
+    n.merge.connect(n.hp); n.hp.connect(n.boom); n.boom.connect(n.horn); n.horn.connect(n.air); 
 
     n.master = ctx.createGain();
 
@@ -472,45 +285,42 @@
     n.dry = ctx.createGain();
     n.air.connect(n.dry); n.dry.connect(n.master);
 
-    // Reverb
-    n.pre = ctx.createDelay(1); n.pre.delayTime.value = 0.045;
+    // Efekt gönderimi (reverb + yankı ortak girişi): davul vuruşlarının efekte girmesini bastırır.
+    //  - Alçak kesen filtre: kick ve bas reverbe girmez (bulanık "bum bum" tekrarları olmaz)
+    //  - Hızlı kompresör: vuruşların ani tepeleri efekte daha az ulaşır, sürekli sesler (vokal, synth) aynen girer
+    n.sendHp = ctx.createBiquadFilter(); n.sendHp.type = 'highpass'; n.sendHp.Q.value = 0.6;
+    n.sendComp = ctx.createDynamicsCompressor();
+    n.sendComp.knee.value = 6; n.sendComp.attack.value = 0.002; n.sendComp.release.value = 0.15;
+    n.sendTrim = ctx.createGain();
+    n.air.connect(n.sendHp); n.sendHp.connect(n.sendComp); n.sendComp.connect(n.sendTrim);
+
+    // Reverb (ön gecikme dürtü yanıtının içinde, mekâna göre)
+    n.revIn = ctx.createGain();
     n.conv = ctx.createConvolver();
     n.conv.buffer = makeIR(ctx, decayOf(p), p.venue);
     n.wetLp = ctx.createBiquadFilter(); n.wetLp.type = 'lowpass';
     n.wet = ctx.createGain();
-    n.air.connect(n.pre); n.pre.connect(n.conv); n.conv.connect(n.wetLp); n.wetLp.connect(n.wet); n.wet.connect(n.master);
+    n.sendTrim.connect(n.revIn);
+    n.revIn.connect(n.conv); n.conv.connect(n.wetLp); n.wetLp.connect(n.wet); n.wet.connect(n.master);
 
-    // Karşı tribün yankıları (sol & sağ)
-    n.echoes = [[-0.6, 1.0], [0.6, 1.55]].map(([pan, mult]) => {
+    // Karşı tribün yankıları (sol & sağ). Düşük geri besleme + her turda incelen ton:
+    // tekrarlar ayrık "tak tak tak" değil, reverbe karışan sönük bir geri dönüş olarak duyulur.
+    n.echoes = [[-0.55, 1.0], [0.55, 1.37]].map(([pan, mult]) => {
       const e = {};
       e.send = ctx.createGain();
       e.delay = ctx.createDelay(3);
-      e.fb = ctx.createGain(); e.fb.gain.value = 0.28;
-      e.lp = ctx.createBiquadFilter(); e.lp.type = 'lowpass'; e.lp.frequency.value = 1900;
+      e.fb = ctx.createGain();
+      e.lp = ctx.createBiquadFilter(); e.lp.type = 'lowpass'; e.lp.Q.value = 0.5;
+      e.hp = ctx.createBiquadFilter(); e.hp.type = 'highpass'; e.hp.frequency.value = 220; e.hp.Q.value = 0.5;
+      e.dir = ctx.createGain();
       e.pan = ctx.createStereoPanner(); e.pan.pan.value = pan;
       e.mult = mult;
-      n.air.connect(e.send); e.send.connect(e.delay); e.delay.connect(e.lp);
-      e.lp.connect(e.fb); e.fb.connect(e.delay);
-      e.lp.connect(e.pan); e.pan.connect(n.master);
-      e.lp.connect(n.pre); // yankılar da reverbe karışsın
+      n.sendTrim.connect(e.send); e.send.connect(e.delay); e.delay.connect(e.lp); e.lp.connect(e.hp);
+      e.hp.connect(e.fb); e.fb.connect(e.delay);
+      e.hp.connect(e.dir); e.dir.connect(e.pan); e.pan.connect(n.master);
+      e.hp.connect(n.revIn); // yankıların çoğu reverbe karışıp dağılsın
       return e;
     });
-
-    // Kalabalık
-    n.crowd = ctx.createGain();
-    n.crowdRev = ctx.createGain();
-    n.crowdSrc = null;
-    n.startCrowd = (when = 0) => {
-      const s = ctx.createBufferSource(); s.buffer = crowdBuf; s.loop = true;
-      s.connect(n.crowd); s.connect(n.crowdRev);
-      s.start(when); n.crowdSrc = s;
-    };
-    n.stopCrowd = () => { if (n.crowdSrc) { try { n.crowdSrc.stop(); } catch (e) {} n.crowdSrc.disconnect(); n.crowdSrc = null; } };
-    n.setCrowd = buf => {
-      crowdBuf = buf;
-      if (n.crowdSrc) { n.stopCrowd(); n.startCrowd(); } // çalıyorsa yeni mekânın sesine geç
-    };
-    n.crowd.connect(n.master); n.crowdRev.connect(n.pre);
 
     // Son aşama: kompresör (PA sıkıştırması + taşmayı önleme)
     n.comp = ctx.createDynamicsCompressor();
@@ -528,20 +338,33 @@
       set(n.LL.gain, (1 + w) / 2); set(n.RR.gain, (1 + w) / 2);
       set(n.LR.gain, (1 - w) / 2); set(n.RL.gain, (1 - w) / 2);
       const VN = VENUES[p.venue], E = VN.echo;
-      const lpf = 16000 * Math.pow(VN.lpMin / 16000, d);
-      set(n.air.frequency, lpf);
+      const lpMax = 16000, nyq = ctx.sampleRate * 0.45;
+      const lpf = lpMax * Math.pow(VN.lpMin / lpMax, d);
+      set(n.air.frequency, Math.min(lpf, nyq));
+      set(n.hp.frequency, 55);
+      set(n.boom.frequency, 140); set(n.boom.gain, 3);
+      set(n.horn.gain, 3);
       set(n.wetLp.frequency, Math.max(1200, lpf * 0.55));
       set(n.dry.gain, 1 - 0.82 * d);
       set(n.wet.gain, (p.reverb / 100) * (0.5 + 0.9 * d));
       const dec = decayOf(p);
       const echoBase = E.base + dec * E.perDecay + d * E.perDist;
+      // Davul netliği → gönderim filtresi + kompresör
+      const c = p.clarity / 100;
+      const thr = -10 - 30 * c, ratio = 1 + 11 * c;
+      set(n.sendHp.frequency, 80 * Math.pow(4, c)); // 80 → 320 Hz
+      set(n.sendComp.threshold, thr); set(n.sendComp.ratio, ratio);
+      // Kompresörün otomatik telafi kazancını geri al ve tipik müzik seviyesinde (-16 dBFS) kazancı 1'e sabitle:
+      // böylece reverb miktarı değişmez, yalnızca bundan yüksek vuruş tepeleri efekte daha az girer.
+      const fullRangeDb = thr - thr / ratio, ref = -16;
+      const grRef = ref > thr ? (thr - ref) * (1 - 1 / ratio) : 0;
+      set(n.sendTrim.gain, Math.pow(10, (0.6 * fullRangeDb - grRef) / 20));
       n.echoes.forEach(e => {
         set(e.send.gain, (p.echo / 100) * E.send);
-        set(e.fb.gain, E.fb); set(e.lp.frequency, E.lp);
+        set(e.fb.gain, E.fb * (1 - 0.4 * c)); set(e.lp.frequency, E.lp);
+        set(e.dir.gain, E.direct);
         set(e.delay.delayTime, echoBase * e.mult);
       });
-      set(n.crowd.gain, (p.crowd / 100) * CROWD_DIRECT);
-      set(n.crowdRev.gain, (p.crowd / 100) * CROWD_REVERB);
       if (Math.abs(dec - n.decay) > 1e-3 || p.venue !== n.venue) { n.decay = dec; n.venue = p.venue; n.conv.buffer = makeIR(ctx, dec, p.venue); }
     };
     n.update(p, false);
@@ -560,7 +383,7 @@
   function ensureCtx() {
     if (ctx) return;
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    chain = buildChain(ctx, params, getCrowd(params.venue));
+    chain = buildChain(ctx, params);
     analyser = ctx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.8;
     fxOut = ctx.createGain(); bypass = ctx.createGain();
     chain.out.connect(fxOut); fxOut.connect(analyser);
@@ -649,7 +472,6 @@
     const node = ctx.createMediaStreamSource(new MediaStream(audioTracks));
     const meter = ctx.createAnalyser(); meter.fftSize = 1024;
     node.connect(chain.input); node.connect(bypass); node.connect(meter);
-    chain.startCrowd();
     audioTracks[0].addEventListener('ended', stopLive);
 
     // Birkaç saniye içinde hiç ses gelmezse uyar (kopya koruması engelliyor olabilir)
@@ -675,7 +497,6 @@
     live.node.disconnect();
     live.stream.getTracks().forEach(t => t.stop());
     live = null;
-    if (chain) chain.stopCrowd();
     liveBtn.textContent = '🎧 Sekme sesini yakala';
     if (buffer) { playBtn.disabled = false; seek.disabled = false; exportBtn.disabled = false; }
     setLiveStatus('Canlı mod kapatıldı.');
@@ -692,12 +513,10 @@
     const me = src;
     src.onended = () => { if (src === me && playing) { offset = 0; stop(); updateTime(); } };
     src.start(0, offset); startedAt = ctx.currentTime - offset;
-    chain.startCrowd();
     playing = true; playBtn.textContent = '⏸ Duraklat';
   }
   function stop() {
     if (src) { const s = src; src = null; try { s.stop(); } catch (e) {} s.disconnect(); }
-    if (chain && !live) chain.stopCrowd();
     playing = false; playBtn.textContent = '▶ Çal';
   }
   function pos() { return playing ? ctx.currentTime - startedAt : offset; }
@@ -757,12 +576,13 @@
     venue = v;
     venuesEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.venue === v));
     $('venueDesc').textContent = VENUES[v].desc;
+    const LBL = { distance: 'Sahneye uzaklık', size: 'Mekân büyüklüğü', reverb: 'Reverb miktarı', echo: 'Karşı tribün yankısı', clarity: 'Davul netliği', width: 'Stereo genişlik' };
+    PARAM_KEYS.forEach(k => { $('l-' + k).textContent = LBL[k]; });
     renderPresets();
     params = { ...VENUES[v].presets[VENUES[v].def], venue: v };
     syncUI(VENUES[v].def);
     if (chain) {
       chain.update(params);            // yankı yapısı + filtreler
-      chain.setCrowd(getCrowd(v));     // mekânın ortam sesleri (ilk seferde ~1-2 sn hazırlanır)
     }
   }
   Object.keys(VENUES).forEach(v => {
@@ -773,7 +593,7 @@
   });
   const labels = {
     distance: v => v + '%', size: v => (v / 10).toFixed(1) + ' sn', reverb: v => v + '%',
-    echo: v => v + '%', crowd: v => v + '%', width: v => v + '%',
+    echo: v => v + '%', clarity: v => v + '%', width: v => v + '%',
   };
   function syncUI(presetName) {
     PARAM_KEYS.forEach(k => { $(k).value = params[k]; $('v-' + k).textContent = labels[k](params[k]); });
@@ -807,15 +627,9 @@
       const sr = buffer.sampleRate, tail = decayOf(params) + 1.5;
       const len = Math.ceil(buffer.length + tail * sr);
       const off = new OfflineAudioContext(2, len, sr);
-      const offCrowd = getCrowd(params.venue);
-      const c = buildChain(off, params, offCrowd);
+      const c = buildChain(off, params);
       c.out.connect(off.destination);
       const s = off.createBufferSource(); s.buffer = buffer; s.connect(c.input); s.start(0);
-      c.startCrowd(0);
-      // Şarkı bitince kalabalık yavaşça sönsün
-      const endT = buffer.duration, cg = (params.crowd / 100) * CROWD_DIRECT, cr = (params.crowd / 100) * CROWD_REVERB;
-      c.crowd.gain.setValueAtTime(cg, endT); c.crowd.gain.linearRampToValueAtTime(0, endT + tail);
-      c.crowdRev.gain.setValueAtTime(cr, endT); c.crowdRev.gain.linearRampToValueAtTime(0, endT + tail);
       const rendered = await off.startRendering();
       const blob = toWav(rendered);
       const a = document.createElement('a');
